@@ -11,16 +11,28 @@ exogenous_timestamps = [0 2 4 6 16];
 
 %% load exogeous data
 cd("/Volumes/AlQahwa/SeeER_paper/exogenous_data");
-[e2_raw_green, e2_raw_red, e2_tmac, e2_motion, T_e2, T_inj_e2, ZG_e2] = load_exogenous_data(e2_mice, e2_dates, "e2");
-[oil_raw_green, oil_raw_red, oil_tmac, oil_motion, T_oil, T_inj_oil, ZG_oil] = load_exogenous_data(oil_mice, oil_dates, "oil");
-
-%% motion correction panel (f3965, experiment 1, vmhvl)
-plotMotionCorrection(e2_raw_green{1, 2}, e2_raw_red{1, 2}, e2_tmac{1, 2}, e2_motion{1, 2});
-close all
+[e2_raw_green, e2_raw_red, T_e2, T_inj_e2, ZG_e2] = load_exogenous_data(e2_mice, e2_dates, "e2");
+[oil_raw_green, oil_raw_red, T_oil, T_inj_oil, ZG_oil] = load_exogenous_data(oil_mice, oil_dates, "oil");
+[one_microgram_green, one_microgram_red, T_one, T_inj_one, ZG_one] = load_exogenous_data("m006", "20241214", "e2low");
 
 %% exogenous data panels
 %raw plot: f3965, experiment1
-plotRawTrace(e2_raw_green{1, 2}, e2_raw_red{1, 2}, "raw_injection_panel_vmh.pdf", [80 240], T_inj_e2{1})
+plotRawTrace(e2_raw_green{1, 2}, e2_raw_red{1, 2}, "raw_injection_panel_vmh0.pdf", [80 240], T_inj_e2{1})
+plotRawTrace(e2_raw_green{2, 2}, e2_raw_red{2, 2}, "raw_injection_panel_vmh1.pdf", [80 240], T_inj_e2{2})
+plotRawTrace(e2_raw_green{3, 2}, e2_raw_red{3, 2}, "raw_injection_panel_vmh2.pdf", [80 240], T_inj_e2{3})
+%%
+plotRawTrace(one_microgram_green{1, 2}, one_microgram_red{1, 2}, "1ug_e2_injection_panel_vmh0.pdf", [75 360], T_inj_one{1})
+%%
+plotRawTrace(oil_raw_green{1, 2}, oil_raw_red{1, 2}, "oil_injection_panel_vmh0.pdf", [80 240], T_inj_oil{1})
+plotRawTrace(oil_raw_green{2, 2}, oil_raw_red{2, 2}, "oil_injection_panel_vmh1.pdf", [80 240], T_inj_oil{2})
+plotRawTrace(e2_raw_green{1, 1}, e2_raw_red{1, 1}, "raw_injection_panel_mpo0.pdf", [90 160], T_inj_e2{1})
+plotRawTrace(e2_raw_green{2, 1}, e2_raw_red{2, 1}, "raw_injection_panel_mpo1.pdf", [90 160], T_inj_e2{1})
+plotRawTrace(e2_raw_green{3, 1}, e2_raw_red{3, 1}, "raw_injection_panel_mpo2.pdf", [90 160], T_inj_e2{1})
+%%
+plotRawTrace(one_microgram_green{1, 1}, one_microgram_red{1, 1}, "1ug_e2_injection_panel_mpo0.pdf", [90 160], T_inj_one{1})
+%%
+plotRawTrace(oil_raw_green{1, 1}, oil_raw_red{1, 1}, "oil_injection_panel_mpo0.pdf", [90 160], T_inj_oil{1})
+plotRawTrace(oil_raw_green{2, 1}, oil_raw_red{2, 1}, "oil_injection_panel_mpo1.pdf", [90 160], T_inj_oil{2})
 
 %plot population onset response
 onset_fig = figure("Position", [400 400 800 300], "Color", [1 1 1]);
@@ -58,15 +70,22 @@ close all
 estrous_mice = {"f3965", "m003", "m003", "m004", "m005", "m006"}; %, "m007"};
 estrous_dates = {"20230129", "20240404", "20240709", "20240807", "20241024", "20241025"}; %, , "20250114"};
 M = length(estrous_mice);
-estrous_alignment = [141, 441, -10, 567, 2842, 3457, 490]; %490 or 778
+estrous_alignment = [141, 441, -10, 567, 2842, 3457]; %, 490]; %490 or 778
 down_sample_flag = [0 1 0 0 0 0 0]; %0, first m003 recording taken at 2x speed (1/2x frame rate, 0.00175 Hz instead of 0.0035 Hz)
 
 %% load endogeous data
 %inits
 cd("/Volumes/AlQahwa/SeeER_paper/endogenous_data");
 T_estrous = (1/12:1/12:24*4);
-redblue_map =  [linspace(1, 255, 128)', linspace(58, 255, 128)', linspace(99, 255, 128)'; ...
-    255, 255, 255; linspace(255, 128, 128)', linspace(255, 15, 128)', linspace(255, 47, 128)'] ./ 255;
+redblue_map = [linspace(120, 255, 128)', linspace(160, 255, 128)', linspace(193, 255, 128)'; ...
+    255, 255, 255; linspace(255, 224, 128)', linspace(255, 97, 128)', linspace(255, 97, 128)'] ./ 255;
+
+%load
+[b2b_estrous_raw_green, b2b_estrous_raw_red] = ...
+    load_endogenous_data("m005", "20241024", 2842, 0, "estrous");
+
+%% plot back to back
+plotBackToBack(b2b_estrous_raw_green, b2b_estrous_raw_red)
 
 %load
 [estrous_raw_green, estrous_raw_red, estrous_tmac, estrous_motion] = ...
@@ -124,7 +143,7 @@ colormap(redblue_map)
 %mpoa
 subplot(2, 1, 1) %mpoa
 imagesc(mpoa_plot(sortIdx, :));
-clim([-2.25 2.25])
+clim([-2 2])
 mpoAx = gca;
 setAx(mpoAx);
 set(mpoAx, "XTick", 12*12:12*12:width(estrous_z{1}))
@@ -137,7 +156,7 @@ ylabel("mice")
 %vmhvl
 subplot(2, 1, 2) %vmh
 imagesc(vmh_plot(sortIdx, :));
-clim([-2.25 2.25])
+clim([-2 2])
 vmhAx = gca;
 setAx(vmhAx);
 set(vmhAx, "XTick", 12*12:12*12:width(estrous_z{2}))
@@ -164,7 +183,7 @@ colormap(redblue_map)
 %mpoa
 subplot(2, 1, 1) %mpoa
 imagesc(mpoa_plot(sortIdx, :));
-clim([-2.25 2.25])
+clim([-2 2])
 mpoAx = gca;
 setAx(mpoAx);
 set(mpoAx, "XTick", 12*12:12*12:width(peak_z{1}))
@@ -177,7 +196,7 @@ ylabel("mice")
 %vmhvl
 subplot(2, 1, 2) %vmh
 imagesc(vmh_plot(sortIdx, :));
-clim([-2.25 2.25])
+clim([-2 2])
 vmhAx = gca;
 setAx(vmhAx);
 set(vmhAx, "XTick", 12*12:12*12:width(peak_z{2}))
@@ -336,7 +355,7 @@ end
 function plotRawTrace(groyn, royz, filename, y_limits, t_inj)
 %inits
 fs = 1/12;
-t_inj = fs^(-1) * t_inj;
+t_inj = floor(fs^(-1) * t_inj);
 rawDataFig = figure("Position", [400 400 640 640], "Color", [1 1 1]);
 green_clr = [62 162 44] ./ 255;
 
@@ -350,8 +369,11 @@ plot(groyn_z, "Color", green_clr)
 groynAx = gca;
 setAx(groynAx);
 ylim(y_limits)
-set(groynAx, "XTick", 0:48:length(groyn_z))
-set(groynAx, "XTickLabels", -4:4:length(groyn_z)/12)
+xlim([13.5*12 (24+13.5)*12]) %1ug experiment
+%xlim([0 24*12])
+% set(groynAx, "XTick", 0:48:lengt(groyn_z))
+set(groynAx, "XTick", t_inj:10*12:length(groyn_z)) %1ug experiment
+set(groynAx, "XTickLabels", 0:10:length(groyn_z)/12)
 
 %raw red
 subplot(2, 1, 2)
@@ -359,8 +381,11 @@ plot(royz_z, "Color", [0 0 0])
 royzAx = gca;
 setAx(royzAx);
 ylim(y_limits)
-set(royzAx, "XTick", 0:48:length(groyn_z));
-set(royzAx, "XTickLabels", -4:4:length(groyn_z)/12)
+xlim([13.5*12 (24+13.5)*12]) %1ug experiment
+%xlim([0 24*12])
+% set(royzAx, "XTick", 0:48:length(groyn_z));
+set(royzAx, "XTick", t_inj:10*12:length(groyn_z)) %1ug experiment
+set(royzAx, "XTickLabels", 0:10:length(groyn_z)/12)
 
 %save
 exportgraphics(rawDataFig, filename, "ContentType", "vector")
@@ -418,8 +443,9 @@ oil_red_baseline = cell(2, 2);
 pops = {"MPO" "VMH"};
 lme = cell(size(pops));
 alpha = cell(size(pops));
-headers = {'Experiment', 'Treatment', 'TimeWindow', 'Population', 'DFF'};
-vartypes = {'categorical', 'categorical', 'categorical', 'categorical', 'double'};
+exps = [1 1 2]; mice = [1 2 1];
+headers = {'Mouse', 'Experiment', 'Treatment', 'TimeWindow', 'Population', 'DFF'};
+vartypes = {'categorical', 'categorical', 'categorical', 'categorical', 'categorical', 'double'};
 dataTbl = table('Size', [0 numel(headers)], 'VariableTypes', vartypes, 'VariableNames', headers);
 
 %collapse all sessions into one matrix that's normalized to the hour before injection
@@ -480,8 +506,12 @@ for pop = [1 2] %mpoa, vmh
         hold on
         plot(xvals, oil_line, "LineStyle", "--", "Color", [0 0 0])
         plot(xvals, e2_line, "LineStyle", "--", "Color", green_clr)
-        scatter(oil_red_mat{pop, loop}(:), oil_green_mat{pop, loop}(:), 75, [0 0 0], "filled")
-        scatter(e2_red_mat{pop, loop}(:), e2_green_mat{pop, loop}(:), 75, green_clr, "filled")
+        for o = 1:size(oil_red_mat{pop, loop}, 1)
+            scatter(oil_red_mat{pop, loop}(o, :), oil_green_mat{pop, loop}(o, :), 75, [0.5 0.5 0.5] ./ o, "filled")
+        end
+        for g = 1:size(e2_red_mat{pop, loop}, 1)
+            scatter(e2_red_mat{pop, loop}(g, :), e2_green_mat{pop, loop}(g, :), 75, green_clr ./ g, "filled")
+        end
 
         %aesthetics
         scatterAx = gca;
@@ -505,14 +535,14 @@ for pop = [1 2] %mpoa, vmh
         %build table
         for versye = 1:size(e2_green_mat{pop, loop}, 1)
             for data_point = 1:length(e2_green_mat{pop, loop}(versye, :))
-                this_row = {categorical(versye), "E2", time_windows{loop}, ...
+                this_row = {categorical(mice(versye)), categorical(exps(versye)), "E2", time_windows{loop}, ...
                     pops{pop}, e2_green_mat{pop, loop}(versye, data_point)};
                 dataTbl = cat(1, dataTbl, this_row);
             end
         end
         for versye = 1:size(oil_green_mat{pop, loop}, 1)
             for data_point = 1:length(oil_green_mat{pop, loop}(versye, :))
-                this_row = {categorical(versye), "Oil", time_windows{loop}, ...
+                this_row = {categorical(mice(versye)), categorical(exps(versye)), "Oil", time_windows{loop}, ...
                     pops{pop}, oil_green_mat{pop, loop}(versye, data_point)};
                 dataTbl = cat(1, dataTbl, this_row);
             end
@@ -521,7 +551,7 @@ for pop = [1 2] %mpoa, vmh
 end
 
 %run stats, linear mixed effects model separately by population
-formula = 'DFF ~ Treatment * TimeWindow + (1 | Experiment)';
+formula = 'DFF ~ Treatment * TimeWindow + (Experiment | Mouse)';
 
 %MPO
 mpoTbl = dataTbl(dataTbl.Population == "MPO", :);
@@ -594,11 +624,7 @@ for p = 1:P
             dizDatn(length(dizDatn)+1:end_idx) = NaN;
         end
         u_baseline = mean(dizDatn(t_inj-fs^(-1):t_inj), "omitmissing");
-        baseline_shift = 100 + 100 .* ((dizDatn - u_baseline)/u_baseline);
-        % sd_baseline = std(dizDatn(1:t_inj), "omitmissing");
-
-        %dff relative to baseline
-        dffDatn = dizDatn + baseline_shift; %(dizDatn - u_baseline) ./ sd_baseline;
+        dffDatn = 100 + 100 .* ((dizDatn - u_baseline)/u_baseline);
         datnMat = cat(1, datnMat, dffDatn);
     end
 end
